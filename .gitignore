@@ -46,3 +46,6 @@ next-env.d.ts
 /feed-*.json
 
 .vercel
+
+# 사진 검색 진단 기록 (로컬 전용)
+/data/photo-diag/
