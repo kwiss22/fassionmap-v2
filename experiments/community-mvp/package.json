@@ -1,1 +1,1 @@
-{"name":"fashionmap-community","private":true,"type":"module","scripts":{"build":"node --check web/app.js && node --check server/app.js && node scripts/build.mjs","test":"node --test tests/*.test.js"}}
+{"name":"fashionmap-community","private":true,"type":"module","scripts":{"build":"node --check web/app.js && node --check server/app.js && node --check web/social.js && node scripts/build.mjs && node --check dist/server/index.js","test":"node --test tests/*.test.js"}}

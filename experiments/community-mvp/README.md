@@ -43,3 +43,11 @@ Browser viewport QA was not available. The interface includes responsive desktop
 ## Handoff location
 
 This folder is an isolated experiment under fassionmap-v2. The root Next.js application is unchanged. Copy hosting.example.json only when configuring a new supported deployment; it contains no Site identity.
+
+## v1.0 SNS 화면 작업 (2026-12-05)
+
+기본 `/`는 브랜드 이야기·착장이 섞인 SNS 피드다. `/brands`, `/brands/:slug`, `/posts/:id`는 새로고침 가능한 직접 경로이며 기존 서버 저장형 실험판은 `/community.html`에 보존했다.
+
+새 피드의 브랜드 소식은 **UI 예시**이며 실제 신상·제품 발표가 아니다. AI 생성 이미지는 해당 브랜드 상품을 묘사하지 않는다. 댓글·저장·브랜드 관심은 이 브라우저의 체험 데이터다. 실제 로그인·공개 댓글·동기화·AI 자동 선정·수집·게시·답변과 연결되지 않았다. 계정 기반 SNS로 오인시키지 않도록 화면에 표시했다. 공식 홈페이지 링크 외 제공처를 검증한 것으로 표시하지 않는다.
+
+검증: 기존 API 테스트, 새 UI JavaScript 구문 검사, 생성 Worker 구문 검사, 실제 fetch 핸들러 경로/이미지 MIME 검사, DOM 피드/브랜드/상세/누락 상태 확인. 브라우저 렌더링과 반응형 시각 검사는 미완료. 이 변경만으로 운영 가능한 v1.0이 완성된 것은 아니다.
