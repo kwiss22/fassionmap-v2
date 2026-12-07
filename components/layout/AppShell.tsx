@@ -13,6 +13,7 @@ import { BottomNav } from "./BottomNav";
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  if (pathname?.startsWith("/community")) return <>{children}</>;
   const hideBottomNav =
     pathname?.startsWith("/product") ||
     pathname?.startsWith("/onboarding") ||

@@ -1,0 +1,4 @@
+import { notFound } from 'next/navigation';
+import { getBrand,getPosts } from '@/lib/community/repository';
+import { ConnectionNotice,PostCard } from '@/components/community/CommunityViews';
+export default async function BrandPage({params}:{params:Promise<{slug:string}>}){const{slug}=await params;let brand,posts;try{brand=await getBrand(slug);posts=brand?await getPosts(null,brand.id):null;}catch{return <ConnectionNotice/>;}if(!brand)notFound();return <><section className="fm-brand-cover"><span className="fm-eyebrow">BRAND DIRECTORY · 공식 운영 계정 아님</span><h1>{brand.name}</h1><p>{brand.description}</p>{/^https:\/\//.test(brand.officialUrl)&&<a href={brand.officialUrl} target="_blank" rel="noopener noreferrer">공식 홈페이지</a>}</section><div className="fm-section-title"><h2>브랜드 이야기</h2></div><section className="fm-grid">{posts?.posts.length?posts.posts.map(p=><PostCard key={p.id} post={p}/>):<div className="fm-empty">아직 공개된 이야기가 없습니다.</div>}</section></>}

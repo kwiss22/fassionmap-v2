@@ -1,3 +1,7 @@
+# FashionMap v1.0 현재 범위 (2026-12-07)
+
+사용자가 승인한 최신 기준은 `docs/fashionmap-v1/`이다. 브랜드 발견 SNS와 웹·안드로이드 공통 API를 `/community`, `/api/community`, `lib/community`, `components/community`, `db`에서 개발한다. 이 범위는 아래 과거 학습 프로젝트의 기간 제한·사진/인증 제외·localStorage 전용·네이버 필수 규칙을 대체한다. 기존 쇼핑 기능은 보존한다. 비밀 관리, 검증, 소유권, 기존 AI provider 추상화는 유지한다. AI·제휴 미연결 상태를 실제 기능으로 표시하지 않는다.
+
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
