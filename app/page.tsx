@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type Candidate = { title: string; url: string; description: string; platform: string }; 
-type Discovery = { items?: Candidate[]; updatedAt?: string; stale?: boolean; error?: string };
+type Discovery = { items?: Candidate[]; summary?: string; suggestions?: string; updatedAt?: string; stale?: boolean; error?: string };
 import Link from "next/link";
 import { AIChip } from "@/components/ui/AIChip";
 
@@ -18,7 +18,9 @@ export default function Home() {
   const city = cities[selected];
   const [result, setResult] = useState<{ city: string; data: Discovery } | null>(null);
   const active = result?.city === city.name ? result.data : null;
+  const [requested, setRequested] = useState<string | null>(null);
   useEffect(() => {
+    if (requested !== city.name) return;
     const controller = new AbortController();
     const name = city.name;
     fetch("/api/city-creators?city=" + name.toLowerCase(), { signal: controller.signal })
@@ -30,7 +32,7 @@ export default function Home() {
         if (!controller.signal.aborted) setResult({ city: name, data: { error: "Unable to load sources" } });
       });
     return () => controller.abort();
-  }, [city.name]);
+  }, [city.name, requested]);
   return (
     <main className="mx-auto min-h-full max-w-4xl px-5 pb-12 pt-8 text-on-surface">
       <header className="flex items-center justify-between border-b border-black/10 pb-4">
@@ -43,7 +45,7 @@ export default function Home() {
         <p className="mt-2 text-sm text-on-surface-variant">Discover the people shaping local fashion.</p>
         <div className="mt-6 flex gap-2 overflow-x-auto" aria-label="Choose a city">
           {cities.map((c, i) => (
-            <button key={c.name} type="button" aria-pressed={selected === i} onClick={() => setSelected(i)}
+            <button key={c.name} type="button" aria-pressed={selected === i} onClick={() => { setSelected(i); setRequested(null); setResult(null); }}
               className={`shrink-0 rounded-full border border-black/15 px-5 py-3 text-sm font-semibold ${selected === i ? "bg-black text-white" : "bg-white text-black"}`}>
               {c.name}
             </button>
@@ -62,9 +64,12 @@ export default function Home() {
         <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Local creators</h2><AIChip>AI curator</AIChip></div>
         <div className="mt-3 rounded-2xl border border-black/10 p-5">
           <p className="font-semibold">Discover creators in {city.name}</p>
-          <p className="mt-2 text-sm text-on-surface-variant">Search-indexed fashion sources mentioning {city.name}. These are discovery candidates, not verified residents or popularity rankings.</p>
+          <p className="mt-2 text-sm text-on-surface-variant">Find public fashion creators with Google Search via Gemini. Results are research candidates, not verified residents or popularity rankings.</p>
           <div aria-live="polite" className="mt-4 space-y-3">
-            {!active && <p className="text-sm">Finding public sources…</p>}
+            {requested !== city.name && <button type="button" className="rounded-full bg-black px-5 py-3 text-sm font-semibold text-white" onClick={() => { setResult(null); setRequested(city.name); }}>Search {city.name} creators</button>}
+            {requested === city.name && !active && <p className="text-sm">Finding public sources…</p>}
+            {active?.summary && <div className="whitespace-pre-wrap text-sm leading-relaxed">{active.summary}</div>}
+            {active?.suggestions && <iframe title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={active.suggestions} className="h-32 w-full border-0" />}
             {active?.error && <p className="text-sm text-on-surface-variant">{active.error}. You can still use the search links below.</p>}
             {active?.updatedAt && <p className="text-xs text-on-surface-variant">{active.stale ? "Cached results" : "Last checked"}: {new Date(active.updatedAt).toLocaleDateString()}</p>}
             {active?.items?.length === 0 && <p className="text-sm">No matching sources found.</p>}
