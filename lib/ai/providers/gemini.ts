@@ -1,3 +1,6 @@
+import { geminiApiKey, geminiModel } from "@/lib/ai/gemini-config";
+import { buildCommunityReplyPrompt } from "@/lib/ai/prompts/community-reply";
+import { communityReplySchema } from "@/lib/ai/community-reply-schema";
 import { buildIssueEditorPrompt } from "@/lib/ai/prompts/issue-editor";
 import { buildLookBriefPrompt } from "@/lib/ai/prompts/look-brief";
 import { buildProductCuratorPrompt } from "@/lib/ai/prompts/product-curator";
@@ -16,7 +19,7 @@ import type {
 } from "@/lib/ai/types";
 // gemini-2.5-pro / gemini-2.0-flash 계열은 이 프로젝트 free tier 할당량이 0이라
 // 항상 429로 죽는다. gemini-flash-latest는 실제 free tier 할당량이 있어 정상 동작 확인함.
-const GEMINI_MODEL = "gemini-flash-latest";
+const GEMINI_MODEL = geminiModel();
 
 const ISSUE_DRAFT_RESPONSE_SCHEMA = {
   type: "object",
@@ -136,11 +139,25 @@ const LOOK_BRIEF_RESPONSE_SCHEMA = {
 export class GeminiProvider implements LLMProvider {
   readonly name = "gemini" as const;
 
+  async generateCommunityReply(input: Parameters<LLMProvider["generateCommunityReply"]>[0], options: Parameters<LLMProvider["generateCommunityReply"]>[1]) {
+    const key=geminiApiKey();
+    if(!key)throw new Error("gemini_not_configured");
+    const {GoogleGenerativeAI,SchemaType}=await import("@google/generative-ai");
+    const model=new GoogleGenerativeAI(key).getGenerativeModel({
+      model:geminiModel(),
+      generationConfig:{maxOutputTokens:Math.min(options.maxOutputTokens,2048),temperature:options.temperature??0.2,responseMimeType:"application/json",responseSchema:{type:SchemaType.OBJECT,properties:{answer:{type:SchemaType.STRING},needsVerification:{type:SchemaType.BOOLEAN}},required:["answer","needsVerification"]}}
+    });
+    const result=await model.generateContent(buildCommunityReplyPrompt(input),{timeout:25000});
+    const text=result.response.text();
+    return communityReplySchema.parse(JSON.parse(text));
+  }
+
+
   async generateIssueDraft(
     input: Parameters<LLMProvider["generateIssueDraft"]>[0],
     options: Parameters<LLMProvider["generateIssueDraft"]>[1]
   ): Promise<IssueDraft> {
-    const apiKey = process.env.GOOGLE_AI_API_KEY;
+    const apiKey = geminiApiKey();
     if (!apiKey) {
       throw new Error("GOOGLE_AI_API_KEY is missing.");
     }
@@ -187,7 +204,7 @@ export class GeminiProvider implements LLMProvider {
     input: AiSearchInput,
     options: Parameters<LLMProvider["generateAiSearchPlan"]>[1]
   ): Promise<AiSearchPlan> {
-    const apiKey = process.env.GOOGLE_AI_API_KEY;
+    const apiKey = geminiApiKey();
     if (!apiKey) {
       throw new Error("GOOGLE_AI_API_KEY is missing.");
     }
@@ -234,7 +251,7 @@ export class GeminiProvider implements LLMProvider {
     input: LookBriefInput,
     options: Parameters<LLMProvider["generateLookBrief"]>[1]
   ): Promise<AiLookBrief> {
-    const apiKey = process.env.GOOGLE_AI_API_KEY;
+    const apiKey = geminiApiKey();
     if (!apiKey) {
       throw new Error("GOOGLE_AI_API_KEY is missing.");
     }

@@ -31,6 +31,8 @@ function pickBrandSlugFromProducts(
 }
 
 export class MockProvider implements LLMProvider {
+  async generateCommunityReply(){return {answer:"개발용 모의 답변입니다. 실제 상품 정보나 검색 결과가 아닙니다.",needsVerification:true};}
+
   readonly name = "mock" as const;
 
   async generateIssueDraft(

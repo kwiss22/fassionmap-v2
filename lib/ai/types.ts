@@ -110,6 +110,7 @@ export type AiSearchResult = {
 
 export interface LLMProvider {
   readonly name: LLMProviderName;
+  generateCommunityReply(input: CommunityReplyInput, options: GenerateIssueOptions): Promise<CommunityReply>;
   generateIssueDraft(
     input: CurationInput,
     options: GenerateIssueOptions
@@ -123,3 +124,5 @@ export interface LLMProvider {
     options: GenerateIssueOptions
   ): Promise<AiLookBrief>;
 }
+export type CommunityReplyInput = { question: string; context: string };
+export type CommunityReply = { answer: string; needsVerification: boolean };

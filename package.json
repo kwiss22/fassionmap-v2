@@ -10,7 +10,9 @@
     "test:mock": "tsx scripts/test-mock-curator.ts",
     "publish:issue": "tsx scripts/publish-issue.mjs",
     "test:community": "node --conditions=react-server --import tsx scripts/test-community-foundation.ts",
-    "db:community": "node scripts/migrate-community.mjs"
+    "db:community": "node scripts/migrate-community.mjs",
+    "test:community-ai": "node --conditions=react-server --import tsx scripts/test-community-ai.ts",
+    "check:gemini": "node --conditions=react-server --import tsx scripts/check-community-gemini.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

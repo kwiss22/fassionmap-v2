@@ -7,8 +7,8 @@ function normalizeProviderName(value: string | undefined): LLMProviderName {
   return "mock";
 }
 
-export function getLLMProvider(): LLMProvider {
-  const providerName = normalizeProviderName(process.env.LLM_PROVIDER);
+export function getLLMProvider(override?: LLMProviderName): LLMProvider {
+  const providerName = override ?? normalizeProviderName(process.env.LLM_PROVIDER);
 
   if (providerName === "mock") {
     return new MockProvider();
