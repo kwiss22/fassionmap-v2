@@ -1,52 +1,44 @@
 import { z } from "zod";
+import { assertAiDailyBudget } from "@/lib/ai/rate-limit";
 
 const cities = { seoul: "서울", busan: "부산", daegu: "대구" } as const;
 const citySchema = z.enum(["seoul", "busan", "daegu"]);
-const resultSchema = z.object({ title: z.string(), url: z.string().url(), description: z.string().optional() });
-const responseSchema = z.object({ web: z.object({ results: z.array(resultSchema) }).optional() });
-type Candidate = { title: string; url: string; description: string; platform: string };
-const cache = new Map<string, { expires: number; items: Candidate[]; updatedAt: string }>();
-
+const schema = z.object({ candidates: z.array(z.object({
+  content: z.object({ parts: z.array(z.object({ text: z.string().optional(), thought: z.boolean().optional() })) }).optional(),
+  groundingMetadata: z.object({
+    groundingChunks: z.array(z.object({ web: z.object({ uri: z.string(), title: z.string().optional() }).optional() })).optional(),
+    searchEntryPoint: z.object({ renderedContent: z.string() }).optional(),
+  }).optional(),
+})).optional() });
 export async function GET(request: Request) {
   const parsed = citySchema.safeParse(new URL(request.url).searchParams.get("city"));
   if (!parsed.success) return Response.json({ error: "Invalid city" }, { status: 400 });
-  const city = cities[parsed.data];
-  const cached = cache.get(parsed.data);
-  if (cached && cached.expires > Date.now()) return Response.json({ items: cached.items, updatedAt: cached.updatedAt });
-  const key = process.env.BRAVE_SEARCH_API_KEY;
-  if (!key) return Response.json({ error: "Search provider not configured" }, { status: 503 });
+  const key = process.env.GOOGLE_AI_API_KEY;
+  if (!key) return Response.json({ error: "Gemini key not configured" }, { status: 503 });
   try {
-    const items: Candidate[] = [];
+    assertAiDailyBudget();
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      cache: "no-store", signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "Use Google Search to find public fashion creators or fashion posts associated with " + cities[parsed.data] + ", South Korea, especially Instagram and TikTok. Explain evidence of city association, distinguish visitors from residents, do not invent handles or popularity statistics. Return a concise English answer with sourced findings. If evidence is weak, say so." }] }],
+        tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 2048, temperature: 0.2 },
+      }),
+    });
+    if (!response.ok) return Response.json({ error: "Gemini search unavailable (" + response.status + ")" }, { status: 502 });
+    const data = schema.parse(await response.json()).candidates?.[0];
+    const metadata = data?.groundingMetadata;
     const seen = new Set<string>();
-    for (const platform of ["instagram.com", "tiktok.com"]) {
-      const endpoint = new URL("https://api.search.brave.com/res/v1/web/search");
-      endpoint.searchParams.set("q", "site:" + platform + " " + city + " 패션 데일리룩 인플루언서");
-      endpoint.searchParams.set("count", "10");
-      endpoint.searchParams.set("country", "KR");
-      endpoint.searchParams.set("search_lang", "ko");
-      const response = await fetch(endpoint, { headers: { Accept: "application/json", "X-Subscription-Token": key }, next: { revalidate: 86400 }, signal: AbortSignal.timeout(12000) });
-      if (!response.ok) throw new Error("Search provider unavailable");
-      const data = responseSchema.parse(await response.json());
-      for (const row of data.web?.results ?? []) {
-        const url = new URL(row.url);
-        if (url.protocol !== "https:" || !(url.hostname === platform || url.hostname === "www." + platform)) continue;
-        const evidence = row.title + " " + (row.description ?? "");
-        if (!evidence.includes(city) || !/패션|데일리룩|코디|fashion|outfit/i.test(evidence)) continue;
-        const path = url.pathname.replace(/\/$/, "");
-        if (platform === "instagram.com" && !/^\/(?:p|reel)\/[\w-]+$|^\/[\w.]+$/.test(path)) continue;
-        if (platform === "instagram.com" && /^\/(explore|accounts|reels|about|stories|direct|p|reel)$/i.test(path)) continue;
-        if (platform === "tiktok.com" && !/^\/@[\w.-]+(?:\/video\/\d+)?$/.test(path)) continue;
-        const canonical = "https://www." + platform + path;
-        if (seen.has(canonical)) continue;
-        seen.add(canonical);
-        items.push({ title: row.title, url: canonical, description: row.description ?? "", platform });
-      }
-    }
-    const updatedAt = new Date().toISOString();
-    cache.set(parsed.data, { expires: Date.now() + 86400000, items, updatedAt });
-    return Response.json({ items, updatedAt });
+    const items = (metadata?.groundingChunks ?? []).flatMap(({ web }) => {
+      if (!web || seen.has(web.uri)) return [];
+      try { if (new URL(web.uri).protocol !== "https:") return []; } catch { return []; }
+      seen.add(web.uri);
+      return [{ title: web.title || "Google Search source", url: web.uri, description: "", platform: "Google Search" }];
+    });
+    const summary = data?.content?.parts.filter(p => !p.thought).map(p => p.text ?? "").join("") ?? "";
+    if (!items.length || !summary || !metadata?.searchEntryPoint?.renderedContent) return Response.json({ error: "No complete grounded results returned" }, { status: 502 });
+    return Response.json({ items, summary, suggestions: metadata.searchEntryPoint.renderedContent, updatedAt: new Date().toISOString() }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    if (cached) return Response.json({ items: cached.items, updatedAt: cached.updatedAt, stale: true });
     return Response.json({ error: "Search temporarily unavailable" }, { status: 502 });
   }
 }
