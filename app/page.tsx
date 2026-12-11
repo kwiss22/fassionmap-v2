@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+type Candidate = { title: string; url: string; description: string; platform: string }; 
+type Discovery = { items?: Candidate[]; updatedAt?: string; stale?: boolean; error?: string };
 import Link from "next/link";
 import { AIChip } from "@/components/ui/AIChip";
 
@@ -13,6 +16,21 @@ const cities = [
 export default function Home() {
   const [selected, setSelected] = useState(0);
   const city = cities[selected];
+  const [result, setResult] = useState<{ city: string; data: Discovery } | null>(null);
+  const active = result?.city === city.name ? result.data : null;
+  useEffect(() => {
+    const controller = new AbortController();
+    const name = city.name;
+    fetch("/api/city-creators?city=" + name.toLowerCase(), { signal: controller.signal })
+      .then(async (response) => {
+        const data: Discovery = await response.json();
+        if (!controller.signal.aborted) setResult({ city: name, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setResult({ city: name, data: { error: "Unable to load sources" } });
+      });
+    return () => controller.abort();
+  }, [city.name]);
   return (
     <main className="mx-auto min-h-full max-w-4xl px-5 pb-12 pt-8 text-on-surface">
       <header className="flex items-center justify-between border-b border-black/10 pb-4">
@@ -44,7 +62,21 @@ export default function Home() {
         <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Local creators</h2><AIChip>AI curator</AIChip></div>
         <div className="mt-3 rounded-2xl border border-black/10 p-5">
           <p className="font-semibold">Discover creators in {city.name}</p>
-          <p className="mt-2 text-sm text-on-surface-variant">The verified creator feed is not connected yet. Explore public search results while the source integration is being prepared.</p>
+          <p className="mt-2 text-sm text-on-surface-variant">Search-indexed fashion sources mentioning {city.name}. These are discovery candidates, not verified residents or popularity rankings.</p>
+          <div aria-live="polite" className="mt-4 space-y-3">
+            {!active && <p className="text-sm">Finding public sources…</p>}
+            {active?.error && <p className="text-sm text-on-surface-variant">{active.error}. You can still use the search links below.</p>}
+            {active?.updatedAt && <p className="text-xs text-on-surface-variant">{active.stale ? "Cached results" : "Last checked"}: {new Date(active.updatedAt).toLocaleDateString()}</p>}
+            {active?.items?.length === 0 && <p className="text-sm">No matching sources found.</p>}
+            {active?.items?.map((item) => (
+              <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="block rounded-xl border border-black/10 p-4">
+                <span className="text-xs uppercase tracking-wider text-on-surface-variant">{item.platform}</span>
+                <h3 className="mt-1 font-semibold">{item.title}</h3>
+                <p className="mt-1 line-clamp-3 text-sm text-on-surface-variant">{item.description}</p>
+                <span className="mt-2 block text-xs font-semibold">Open original →</span>
+              </a>
+            ))}
+          </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <a className="rounded-xl border border-black/15 p-3 text-center text-sm font-semibold" href={`https://www.google.com/search?q=${encodeURIComponent("site:instagram.com " + city.query)}`} target="_blank" rel="noopener noreferrer">Instagram search</a>
             <a className="rounded-xl border border-black/15 p-3 text-center text-sm font-semibold" href={`https://www.tiktok.com/search?q=${encodeURIComponent(city.query)}`} target="_blank" rel="noopener noreferrer">TikTok search</a>
