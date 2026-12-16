@@ -12,7 +12,10 @@
     "test:community": "node --conditions=react-server --import tsx scripts/test-community-foundation.ts",
     "db:community": "node scripts/migrate-community.mjs",
     "test:community-ai": "node --conditions=react-server --import tsx scripts/test-community-ai.ts",
-    "check:gemini": "node --conditions=react-server --import tsx scripts/check-community-gemini.ts"
+    "check:gemini": "node --conditions=react-server --import tsx scripts/check-community-gemini.ts",
+    "test:community-ai-jobs": "node --conditions=react-server --import tsx scripts/test-community-ai-jobs.ts",
+    "check:ai-comment": "node --conditions=react-server --import tsx scripts/check-community-ai-comment.ts",
+    "worker:community-ai": "node --conditions=react-server --import tsx scripts/community-ai-worker.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -28,6 +31,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4",
     "@types/d3-geo": "^3.1.0",
     "@types/node": "^20",
