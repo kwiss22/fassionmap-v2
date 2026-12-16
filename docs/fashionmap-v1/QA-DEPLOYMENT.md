@@ -4,7 +4,7 @@
 
 배포 대상은 kwiss22/fassionmap-v2의 feature/community-ai-mvp-20261204 브랜치다. 새 SNS 경로는 /community이며 기존 홈/쇼핑 화면과 구분한다. Vercel용 프레임워크·설치·빌드 설정을 vercel.json에 추가했다. 이 파일이나 GitHub push만으로 배포가 생성되는 것은 아니다.
 
-현재 연결된 호스팅 인증은 없으며 실제 배포 URL은 발급되지 않았다. 현재 Cloud에는 HTTP/SSH 미리보기 포털도 없다. Sites의 현재 source 인증은 http_extra_header이고, 이전 자동 승인 검토에서 토큰을 터미널 세션에 보내는 동작이 거부됐다. 같은 방식의 전송을 재시도하거나 우회하지 않았다.
+직접 배포용 토큰은 없지만 GitHub 상태 조회에서 이 저장소의 기존 Vercel 자동 배포 연결과 성공한 Preview deployment를 확인했다. 새 브랜치 push도 Vercel이 자동 빌드한다. 현재 Cloud에는 HTTP/SSH 미리보기 포털도 없다. Sites의 현재 source 인증은 http_extra_header이고, 이전 자동 승인 검토에서 토큰을 터미널 세션에 보내는 동작이 거부됐다. 같은 방식의 전송을 재시도하거나 우회하지 않았다.
 
 ## Vercel에서 연결할 대상
 
@@ -42,3 +42,9 @@ DB 준비 후 백업/권한을 확인한 신뢰할 수 있는 실행 환경에�
 ## 제공 가능한 검증 범위
 
 현 단계: SSR 화면·읽기 API·DB 접근 필터·서버 AI worker 로직. 실제 운영 DB/인증/스토리지/워커가 설정되면 해당 기능까지 검증을 넓힌다. 모든 기능이 완성된 v1.0 출시 배포와 구분한다.
+
+## 자동 배포 연결 확인
+
+Vercel 프로젝트는 kwiss22-navercoms-projects/fassionmap-v2이며 GitHub commit status의 Vercel 항목과 deployments API로 결과를 확인한다. 성공한 deployment의 environment_url을 사용한다. HTTP 검사에서 Preview 주소는 Vercel SSO 로그인으로 302 이동했다. 보호를 해제하거나 우회하지 않았다.
+
+운영 DB가 준비되지 않아도 `/qa/preview.html`에서 현재 디자인과 화면 이동을 확인할 수 있게 정적 QA 파일을 함께 배포한다. 이 경로는 예시 콘텐츠·화면 내 체험 댓글이며 실제 DB/AI 기능과 구분한다. `/community`는 실제 서버 연동 경로다.
