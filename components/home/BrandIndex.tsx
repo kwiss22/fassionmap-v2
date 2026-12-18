@@ -11,7 +11,7 @@ import { resolveHomeBrands } from "@/lib/brands";
 import { productDedupeKey, type Product } from "@/lib/product";
 import { ProductCard } from "@/components/ProductCard";
 import { FollowButton } from "@/components/ui/FollowButton";
-import { NAVER_SHOP_DISPLAY_MAX } from "@/lib/api";
+import { NAVER_SHOP_DISPLAY_MAX } from "@/lib/search-contract";
 
 type SectionState = {
   def: HomeFeedSectionDef;

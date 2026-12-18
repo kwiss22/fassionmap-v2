@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+import type {Pool} from 'pg';
+import {saveMerchant,saveEntry,listEntries,purchaseDestination} from '../lib/catalog/repository';
+import {catalogAgent} from '../lib/catalog/agent';
+import {validateLinks} from '../lib/catalog/links';
+import {guestSession} from '../lib/catalog/session';
+import {entrySchema} from '../lib/catalog/schema';
+import {catalogAdminAuthorized} from '../lib/catalog/admin';
+const db=new PGlite();const query=async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {rows:r.rows,rowCount:r.affectedRows||r.rows.length}};const pool={query,connect:async()=>({query,release(){}})} as unknown as Pool;
+const merchant={id:'wconcept',name:'W컨셉',originalHost:'www.wconcept.co.kr',networkCode:'wconcept',affiliateApproved:true,deeplinkAllowed:true};
+const original='https://www.wconcept.co.kr/Product/309066852';
+const affiliate='https://newtip.net/click.php?m=wconcept&a=A100711424&l=9999&l_cd1=3&l_cd2=0&tu='+encodeURIComponent(original);
+async function main(){
+ for(const file of ['001_community.sql','002_community_ai_jobs.sql','003_community_catalog.sql'])await db.exec(await readFile(new URL('../db/migrations/'+file,import.meta.url),'utf8'));
+ assert.equal(validateLinks(original,affiliate,merchant).affiliate,affiliate);assert.throws(()=>validateLinks(original,affiliate,{...merchant,affiliateApproved:false}));assert.throws(()=>validateLinks(original,affiliate.replace('newtip.net','evil.test'),merchant));assert.throws(()=>validateLinks(original,affiliate+'&tu=https://evil.test',merchant));assert.throws(()=>validateLinks(original,affiliate.replace('m=wconcept','m=other'),merchant));
+ assert.throws(()=>entrySchema.parse({id:randomUUID(),name:'test',merchantId:'wconcept',originalUrl:original,price:100}));
+ const secret='x'.repeat(40),guest=guestSession(undefined,secret,1000);assert.equal(guestSession(guest.token,secret,2000).id,guest.id);assert.notEqual(guestSession(guest.token+'bad',secret,2000).id,guest.id);assert.notEqual(guestSession(guest.token,secret,1000+86400001).id,guest.id);assert.equal(catalogAdminAuthorized(null),false);
+ await saveMerchant(merchant,pool);const id=randomUUID(),base={id,merchantId:'wconcept',name:'테스트 전용 니트',description:'통합 테스트 fixture. 실제 제품 사실이 아님.',originalUrl:original,affiliateUrl:affiliate,status:'published',reviewedAt:new Date().toISOString()};
+ await saveEntry(base,pool);assert.equal((await listEntries({},pool)).length,1);assert.equal((await purchaseDestination(id,pool))?.affiliate,true);
+ const expensiveId=randomUUID();await saveEntry({...base,id:expensiveId,name:'테스트 전용 고가 제품',originalUrl:original+'?variant=test',affiliateUrl:null,price:300000,priceCheckedAt:new Date().toISOString()},pool);
+ assert.equal((await listEntries({budgetMax:100000},pool)).some(p=>p.id===expensiveId),false);
+ let calls=0;const generate=async()=>{calls++;return {message:'등록 상품 기반 테스트 추천',recommendations:[{id,reason:'테스트 근거'}],followUpQuestion:null};};const request=randomUUID();
+ const result=await catalogAgent(guest.id,request,{prompt:'니트를 보고 싶어요'},{pool,generate});assert.equal(result.recommendations[0].product.id,id);await catalogAgent(guest.id,request,{prompt:'니트를 보고 싶어요'},{pool,generate});assert.equal(calls,1);
+ await assert.rejects(()=>catalogAgent(guest.id,request,{prompt:'다른 조건'},{pool,generate}));
+ await assert.rejects(()=>catalogAgent(guest.id,randomUUID(),{prompt:'후보 검증'},{pool,generate:async()=>({message:'unknown',recommendations:[{id:randomUUID(),reason:'not registered'}],followUpQuestion:null})}));
+ await saveMerchant({...merchant,affiliateApproved:false},pool);assert.equal((await purchaseDestination(id,pool))?.url,original);
+ await query("UPDATE community_catalog SET status='hidden' WHERE id=$1",[id]);assert.equal(await purchaseDestination(id,pool),null);await assert.rejects(()=>catalogAgent(guest.id,request,{prompt:'니트를 보고 싶어요'},{pool,generate}));
+ const hidden=await catalogAgent(randomUUID(),randomUUID(),{prompt:'없는 상품',budgetMax:1},{pool,generate});assert.equal(hidden.recommendations.length,0);assert.equal(calls,1);
+ console.log('PASS catalog PostgreSQL integration: merchant approval, original/deeplink match, price verification, guest signatures, budget filter, idempotency, invented product rejection, revoked approval fallback, hidden product protection, empty results without AI. No external call.');
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>db.close());

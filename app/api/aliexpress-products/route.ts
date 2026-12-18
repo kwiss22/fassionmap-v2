@@ -1,4 +1,4 @@
-import { parseSortKey } from "@/lib/api";
+import { parseSortKey } from "@/lib/search-contract";
 import { fetchAliexpressProductsPage } from "@/lib/aliexpress-api";
 
 export async function GET(request: Request) {

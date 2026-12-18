@@ -1,4 +1,5 @@
-import type { SortKey } from "@/lib/api";
+import 'server-only';
+import type { SortKey } from "@/lib/search-contract";
 import { signTopMd5, topApiTimestamp } from "@/lib/aliexpress/sign";
 import { APP_MARKET } from "@/lib/market";
 import type { Product } from "@/lib/product";

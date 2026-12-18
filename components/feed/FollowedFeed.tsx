@@ -6,7 +6,7 @@ import { useFollow } from "@/lib/hooks/use-follow";
 import { getBrandBySlug, type Brand } from "@/lib/brands";
 import { productDedupeKey, type Product } from "@/lib/product";
 import { ProductCard } from "@/components/ProductCard";
-import { NAVER_SHOP_DISPLAY_MAX } from "@/lib/api";
+import { NAVER_SHOP_DISPLAY_MAX } from "@/lib/search-contract";
 
 const PAGE_SIZE_PER_BRAND = 8;
 

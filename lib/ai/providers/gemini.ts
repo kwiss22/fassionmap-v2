@@ -1,3 +1,5 @@
+import { catalogAgentPrompt } from "@/lib/ai/prompts/catalog-agent";
+import { recommendationSchema } from "@/lib/catalog/schema";
 import { geminiApiKey, geminiModel } from "@/lib/ai/gemini-config";
 import { buildCommunityReplyPrompt } from "@/lib/ai/prompts/community-reply";
 import { communityReplySchema } from "@/lib/ai/community-reply-schema";
@@ -138,6 +140,14 @@ const LOOK_BRIEF_RESPONSE_SCHEMA = {
 
 export class GeminiProvider implements LLMProvider {
   readonly name = "gemini" as const;
+  async generateCatalogRecommendation(input:Parameters<LLMProvider["generateCatalogRecommendation"]>[0], options:Parameters<LLMProvider["generateCatalogRecommendation"]>[1]) {
+    const key=geminiApiKey();if(!key)throw new Error("gemini_not_configured");
+    const {GoogleGenerativeAI,SchemaType}=await import("@google/generative-ai");
+    const model=new GoogleGenerativeAI(key).getGenerativeModel({model:geminiModel(),generationConfig:{maxOutputTokens:Math.min(options.maxOutputTokens,2048),temperature:0.2,responseMimeType:"application/json",responseSchema:{type:SchemaType.OBJECT,properties:{message:{type:SchemaType.STRING},recommendations:{type:SchemaType.ARRAY,items:{type:SchemaType.OBJECT,properties:{id:{type:SchemaType.STRING},reason:{type:SchemaType.STRING}},required:["id","reason"]}},followUpQuestion:{type:SchemaType.STRING,nullable:true}},required:["message","recommendations","followUpQuestion"]}}});
+    const response=await model.generateContent(catalogAgentPrompt(input),{timeout:25000});
+    return recommendationSchema.parse(JSON.parse(response.response.text()));
+  }
+
 
   async generateCommunityReply(input: Parameters<LLMProvider["generateCommunityReply"]>[0], options: Parameters<LLMProvider["generateCommunityReply"]>[1]) {
     const key=geminiApiKey();

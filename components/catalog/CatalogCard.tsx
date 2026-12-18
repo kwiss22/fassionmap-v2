@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import {SaveEntry} from './SaveEntry';
+import type {CatalogEntry} from '@/lib/catalog/schema';
+export function CatalogCard({product:p,reason}:{product:CatalogEntry;reason?:string}){return <article className="fm-catalog-card"><Link href={`/community/products/${p.id}`}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading="lazy" referrerPolicy="no-referrer"/>:<div className="fm-catalog-cover"><span>THE PRODUCT EDIT</span><strong>{p.name}</strong></div>}</Link><div><h2><Link href={`/community/products/${p.id}`}>{p.name}</Link></h2><p>{p.description}</p>{reason&&<p className="fm-agent-reason">추천 이유 · {reason}</p>}<span className="fm-price">{p.price!==null?`${p.price.toLocaleString('ko-KR')}원 · 확인 시점 가격`:'가격은 판매처에서 확인'}</span><Link className="fm-cta" href={`/community/products/${p.id}`}>제품 자세히 보기</Link><SaveEntry id={p.id}/></div></article>}

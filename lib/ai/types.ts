@@ -110,6 +110,7 @@ export type AiSearchResult = {
 
 export interface LLMProvider {
   readonly name: LLMProviderName;
+  generateCatalogRecommendation(input:CatalogAgentInput,options:GenerateIssueOptions): Promise<import("@/lib/catalog/schema").Recommendation>;
   generateCommunityReply(input: CommunityReplyInput, options: GenerateIssueOptions): Promise<CommunityReply>;
   generateIssueDraft(
     input: CurationInput,
@@ -126,3 +127,5 @@ export interface LLMProvider {
 }
 export type CommunityReplyInput = { question: string; context: string };
 export type CommunityReply = { answer: string; needsVerification: boolean };
+
+export type CatalogAgentInput = { request: import("@/lib/catalog/schema").AgentInput; catalog: Array<{id:string;name:string;description:string;price:number|null;priceCheckedAt:string|null}> };

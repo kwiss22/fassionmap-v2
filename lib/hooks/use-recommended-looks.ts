@@ -6,7 +6,7 @@ import {
   HOME_LOOK_DEFS,
   lookDefToEmptyLook,
 } from "@/lib/styling-looks";
-import { looksHaveProducts } from "@/lib/feed-looks";
+import { looksHaveProducts } from "@/lib/look-state";
 
 type State = {
   looks: StylingLook[];

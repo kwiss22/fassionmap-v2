@@ -1,4 +1,4 @@
-import type { SortKey } from "@/lib/api";
+import type { SortKey } from "@/lib/search-contract";
 
 /** Primary launch market — English UI, US shipping, USD for Global source. */
 export const APP_MARKET = {

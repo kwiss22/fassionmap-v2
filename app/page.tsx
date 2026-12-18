@@ -1,6 +1,3 @@
-import { redirect } from "next/navigation";
-
-/** 검색을 메인 진입점으로 — Feed/Atlas/Style Lab/Profile은 유지하되 뒷단으로 뺀다. */
-export default function Home() {
-  redirect("/search");
-}
+import { redirect } from 'next/navigation';
+/** Brand content, registered products and the AI shopping agent are the primary experience. */
+export default function Home(){redirect('/community');}

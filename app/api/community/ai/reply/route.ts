@@ -1,3 +1,4 @@
+import {sameOrigin} from '@/lib/community/origin';
 import { generateCommunityReply } from '@/lib/ai/community-reply';
 import { geminiApiKey } from '@/lib/ai/gemini-config';
 import { communityReplyInputSchema } from '@/lib/ai/community-reply-schema';
@@ -7,7 +8,7 @@ function enabled(){return process.env.NODE_ENV!=='production';}
 export async function GET(){if(!enabled())return json({error:{code:'not_found'}},404);return json({configured:!!geminiApiKey(),mode:'private-development-draft',publicComments:false,webSearch:false});}
 export async function POST(request:Request){
  if(!enabled())return json({error:{code:'not_found'}},404);
- if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:{code:'forbidden',message:'같은 사이트에서 요청해 주세요.'}},403);
+ if(!sameOrigin(request))return json({error:{code:'forbidden',message:'같은 사이트에서 요청해 주세요.'}},403);
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:{code:'invalid_request'}},415);
  const declared=Number(request.headers.get('content-length'));if(declared>20000)return json({error:{code:'too_large'}},413);
  let raw:unknown;

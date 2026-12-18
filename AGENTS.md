@@ -1,3 +1,7 @@
+# 출시 방향 추가 — 브랜드 콘텐츠·제휴 커머스·AI 에이전트
+
+사용자가 브랜드 제휴 심사와 실제 출시를 우선한다고 승인했다. `/community/products`, `/community/agent`, `/community/admin`, `/api/catalog`, `/go`, `lib/catalog`, `components/catalog`에서 등록 상품·제휴 판매처·에이전트·운영 기능을 통합한다. CatalogEntry는 원본 URL·제휴 URL·권리·가격 확인 시각·공개 상태를 가진 등록 레코드다. 기존 네이버/알리 Product 타입과 쇼핑 코드는 유지하며 미확인 가격을 0원으로 변환해 재사용하지 않는다. 실제 상품·승인·AI 응답·접속 상태를 추측하지 않는다. 운영 비밀값이 없으면 연결 필요 상태를 표시한다.
+
 # FashionMap v1.0 현재 범위 (2026-12-07)
 
 사용자가 승인한 최신 기준은 `docs/fashionmap-v1/`이다. 브랜드 발견 SNS와 웹·안드로이드 공통 API를 `/community`, `/api/community`, `lib/community`, `components/community`, `db`에서 개발한다. 이 범위는 아래 과거 학습 프로젝트의 기간 제한·사진/인증 제외·localStorage 전용·네이버 필수 규칙을 대체한다. 기존 쇼핑 기능은 보존한다. 비밀 관리, 검증, 소유권, 기존 AI provider 추상화는 유지한다. AI·제휴 미연결 상태를 실제 기능으로 표시하지 않는다.

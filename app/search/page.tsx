@@ -13,7 +13,7 @@ import {
   NAVER_SHOP_START_MAX,
   parseSortKey,
   type SortKey,
-} from "@/lib/api";
+} from "@/lib/search-contract";
 import {
   APP_MARKET,
   buildShopQuery,

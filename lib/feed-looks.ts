@@ -1,3 +1,4 @@
+import 'server-only';
 import { fetchNaverProductsPage } from "@/lib/api";
 import type { Product } from "@/lib/product";
 import {
@@ -69,6 +70,4 @@ export async function getFeedLooks(maxLooks = 4): Promise<StylingLook[]> {
   });
 }
 
-export function looksHaveProducts(looks: StylingLook[]): boolean {
-  return looks.some((look) => look.pieces.some((p) => p.product?.imageUrl));
-}
+export {looksHaveProducts} from "@/lib/look-state";

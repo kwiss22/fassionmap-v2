@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:mock": "tsx scripts/test-mock-curator.ts",
@@ -15,7 +15,11 @@
     "check:gemini": "node --conditions=react-server --import tsx scripts/check-community-gemini.ts",
     "test:community-ai-jobs": "node --conditions=react-server --import tsx scripts/test-community-ai-jobs.ts",
     "check:ai-comment": "node --conditions=react-server --import tsx scripts/check-community-ai-comment.ts",
-    "worker:community-ai": "node --conditions=react-server --import tsx scripts/community-ai-worker.ts"
+    "worker:community-ai": "node --conditions=react-server --import tsx scripts/community-ai-worker.ts",
+    "test:catalog": "node --conditions=react-server --import tsx scripts/test-catalog-agent.ts",
+    "check:catalog-agent": "node --conditions=react-server --import tsx scripts/check-catalog-agent.ts",
+    "test:catalog-http": "node --conditions=react-server --import tsx scripts/test-catalog-http.ts",
+    "test:production": "node scripts/test-community-production.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
