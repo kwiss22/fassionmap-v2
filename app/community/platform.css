@@ -1,0 +1,70 @@
+.fm-app.platform{background:white;color:#19181c;font-family:var(--font-dm-sans),Arial,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.platform>main,.platform>footer{width:min(91%,1272px);margin:auto;padding:40px 0}
+.platform>header{padding:env(safe-area-inset-top) max(4.5%,(100% - 1272px)/2) 0;height:calc(80px + env(safe-area-inset-top));justify-content:space-between;border-color:#eee}
+.platform .fm-logo sup{color:#8050db;font-size:16px;top:-.85em;margin-left:2px}
+.platform-nav,.platform-nav a,.edit-title,.agent-strip{display:flex;align-items:center}
+.platform-nav{gap:clamp(20px,3vw,52px)}
+.platform-nav a{gap:6px;font-size:15px;min-height:46px;font-weight:600;color:#65646c}
+.platform-nav a[aria-current],.platform-nav a:hover{color:#7141be}
+.platform-nav a:not(:nth-child(3)) svg{display:none}
+.about-link{font-size:14px}
+.edit-title{justify-content:space-between;margin-bottom:24px}
+.edit-title h1{margin:0;font-weight:750}
+.edit-title>div{display:flex;gap:7px}
+.platform .edit-title button{border:1px solid #e6e4e8;border-radius:30px;padding:0 18px;min-height:44px;font-size:14px}
+.platform button{cursor:pointer}
+.edit-title button[aria-pressed=true]{background:#19181c;color:white}
+.look-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.look-cover{position:relative;isolation:isolate;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#565254;color:white}
+.look-cover img,.look-cover a{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.look-cover img{transition:transform .4s}
+@media(hover:hover){.look-cover a:hover img{transform:scale(1.04)}}
+.look-cover a:focus-visible{outline-offset:-5px}
+.look-cover div{position:absolute;inset:auto 0 0;padding:32% 7% 7%;background:linear-gradient(transparent,#08070bd9)}
+.look-cover strong,.look-cover span,.agent-strip span{display:block}
+.look-cover strong{font-size:clamp(22px,2.1vw,32px);letter-spacing:-1.2px;margin:4px 0}
+.look-cover span,.look-cover small{font-size:14px}
+.look-cover button{position:absolute;right:14px;top:14px;background:#19161a66;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.look-cover button[aria-pressed=true]{background:#693ab4}
+.edit-credit{margin:10px 0 22px;color:#69666f;font-size:12px}
+.platform .agent-strip{gap:18px;padding:22px 28px;background:#f3effd;border-radius:16px;margin-bottom:30px;color:#34234f}
+.agent-strip b,.agent-strip em{color:#7245bf;font:32px Arial}
+.agent-strip em{margin-left:auto}
+.agent-strip strong{font-size:19px}
+.agent-strip span{font-size:14px;margin-top:4px}
+.look-detail article{display:grid;grid-template-columns:minmax(270px,480px) 1fr;gap:6%;align-items:center}
+.look-detail h1{margin-top:24px}
+.look-detail p{line-height:1.9;margin-bottom:20px;max-width:490px}
+.platform>footer{text-align:left;line-height:1.8;border-top:1px solid #eee;color:#65646c;font-size:13px}
+.platform>footer a{text-decoration:underline}
+.platform .fm-cta{border-radius:24px}
+@media(max-width:900px){
+.platform-nav{gap:16px}
+.platform>header{gap:12px}
+.look-grid{gap:12px}
+.look-cover{aspect-ratio:3/4}
+.look-cover span{font-size:12px}
+}
+@media(max-width:767px){
+.platform{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.platform>header{height:calc(62px + env(safe-area-inset-top))}
+.platform>main,.platform>footer{padding:22px 0}
+.platform-nav{position:fixed;bottom:0;left:0;width:100%;z-index:50;background:#fff;border-top:1px solid #eee;padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:0}
+.platform-nav a{flex:1;flex-direction:column;justify-content:center;font-size:12px;gap:3px}
+.platform .platform-nav a svg{display:block}
+.edit-title{display:block;margin-bottom:16px}
+.edit-title h1{font-size:26px;margin:0 0 13px}
+.platform .edit-title button{padding:0 13px;font-size:13px}
+.look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.look-grid article:first-child{grid-column:1/-1}
+.look-cover{aspect-ratio:1}
+.look-grid article:not(:first-child) .look-cover{aspect-ratio:3/4}
+.look-grid article:not(:first-child) strong{font-size:17px}
+.look-grid article:not(:first-child) span{display:none}
+.look-cover button{top:8px;right:8px}
+.look-detail article{display:block}
+.look-detail section{padding-top:22px}
+.platform .agent-strip{padding:18px 12px;gap:9px}
+.agent-strip strong{font-size:16px}
+.agent-strip span{font-size:12px}
+}

@@ -1,6 +1,24 @@
-import {listEntries} from "@/lib/catalog/repository";
-import {CatalogCard} from "@/components/catalog/CatalogCard";
 import Link from 'next/link';
-import { getBrands,getPosts } from '@/lib/community/repository';
-import { ConnectionNotice,PostCard } from '@/components/community/CommunityViews';
-export default async function CommunityPage({searchParams}:{searchParams:Promise<{cursor?:string}>}){const{cursor}=await searchParams;let data;try{data=await Promise.all([getBrands(),getPosts(cursor??null),listEntries({limit:6})]);}catch{return <><span className="fm-eyebrow">FASHIONMAP · BRAND & STYLE</span><h1>브랜드에서 시작되는 나의 취향.</h1><p className="fm-intro">브랜드 이야기와 엄선한 제품을 살펴보고, AI와 함께 나에게 맞는 선택을 찾아보세요.</p><Link className="fm-cta" href="/community/agent">AI와 함께 스타일 찾기</Link><Link className="fm-cta fm-secondary" href="/community/about">패션맵 소개</Link><ConnectionNotice/></>;}const[brands,page,products]=data;return <><span className="fm-eyebrow">THE FASHION CONVERSATION</span><h1>브랜드에서 시작되는 나의 취향.</h1><p className="fm-intro">브랜드 이야기와 엄선한 제품을 살펴보고, AI와 함께 나에게 맞는 선택을 찾아보세요.</p><Link className="fm-cta" href="/community/agent">AI와 함께 스타일 찾기</Link><Link className="fm-cta fm-secondary" href="/community/products">제품 에디트</Link>{products.length>0&&<><div className="fm-section-title"><h2>눈여겨볼 제품</h2></div><section className="fm-catalog-grid">{products.map(p=><CatalogCard key={p.id} product={p}/>)}</section></>}{brands.length>0&&<section className="fm-brand-strip" aria-label="브랜드 탐색">{brands.slice(0,4).map(b=><Link key={b.id} href={`/community/brands/${encodeURIComponent(b.id)}`}>{b.name}<small>브랜드 둘러보기</small></Link>)}</section>}<div className="fm-section-title"><h2>새로운 이야기</h2></div><section className="fm-grid">{page.posts.length?page.posts.map(p=><PostCard key={p.id} post={p}/>):<div className="fm-empty"><h2>첫 이야기를 준비하고 있어요.</h2><p>확인된 브랜드 소식과 이용자의 착장이 이곳에 모입니다.</p></div>}</section>{page.nextCursor&&<Link className="fm-more" href={`/community?cursor=${encodeURIComponent(page.nextCursor)}`}>더 보기</Link>}</>}
+import {listEntries} from '@/lib/catalog/repository';
+import {getBrands,getPosts} from '@/lib/community/repository';
+import {CatalogCard} from '@/components/catalog/CatalogCard';
+import {Lookbook} from '@/components/community/Discover';
+import {PostCard} from '@/components/community/CommunityViews';
+
+export default async function CommunityPage({searchParams}:{searchParams:Promise<{cursor?:string}>}){
+ const {cursor}=await searchParams;
+ const [brands,page,products]=await Promise.all([
+ getBrands().catch(()=>null),getPosts(cursor??null).catch(()=>null),listEntries({limit:6}).catch(()=>null)]);
+ return <>
+ {!cursor&&<>
+ <Lookbook/>
+ <Link className="agent-strip" href="/community/agent"><b>✦</b><div><strong>오늘은 어떻게 입을까요?</strong><span>AI 코디에게 상황과 예산을 알려주세요</span></div><em>→</em></Link>
+ {!!brands?.length&&<section className="fm-brand-strip" aria-label="브랜드 탐색">{brands.slice(0,4).map(b=><Link key={b.id} href={'/community/brands/'+encodeURIComponent(b.id)}>{b.name}<small>브랜드 둘러보기 ↗</small></Link>)}</section>}
+ </>}
+ {!!page?.posts.length&&<><div className="fm-section-title"><h2>새로운 이야기</h2></div><section className="fm-grid">{page.posts.map(p=><PostCard key={p.id} post={p}/>)}</section></>}
+ {page?.nextCursor&&<Link className="fm-more" href={'/community?cursor='+encodeURIComponent(page.nextCursor)}>더 보기</Link>}
+ {cursor&&<Link href="/community">처음으로</Link>}
+ {!cursor&&!!products?.length&&<><div className="fm-section-title"><h2>착장에 더할 아이템</h2></div><section className="fm-catalog-grid">{products.map(p=><CatalogCard key={p.id} product={p}/>)}</section></>}
+ {(!page||!brands||!products)&&<p className="fm-note" role="status">일부 브랜드·커뮤니티 정보를 불러오지 못했어요.</p>}
+ </>
+}

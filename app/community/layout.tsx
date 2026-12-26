@@ -1,7 +1,15 @@
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import {Navigation} from '@/components/community/Discover';
 import './community.css';
-export const metadata:Metadata={title:'FashionMap — 브랜드와 사람의 이야기',description:'브랜드·제품 소식과 착장을 발견하고 함께 이야기를 나누는 패션 커뮤니티.'};
+import './platform.css';
+export const metadata={title:'FashionMap — 스타일 발견',description:'착장과 브랜드를 발견하고 AI와 내 스타일을 완성하세요.',manifest:'/fashionmap.webmanifest',icons:{icon:'/style/icon-192.png'}};
+export const viewport={viewportFit:'cover',themeColor:'#ffffff'};
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-export default function CommunityLayout({children}:{children:React.ReactNode}){return <div className="fm-app" lang="ko"><header><Link className="fm-logo" href="/community">FashionMap<sup>®</sup></Link><span>THE STYLE COMMUNITY</span><button disabled title="계정 인증 연결 후 이용할 수 있습니다.">착장 올리기 · 준비 중</button></header><div className="fm-shell"><aside><span className="fm-eyebrow">EXPLORE</span><nav aria-label="패션맵 메뉴"><Link href="/community">발견하기</Link><Link href="/community/brands">브랜드</Link><Link href="/community/products">제품 에디트</Link><Link href="/community/agent">AI 쇼핑 에이전트</Link>{process.env.NODE_ENV!=="production"&&<Link href="/community/ai">AI 연결 테스트</Link>}</nav><p>좋아하는 브랜드,<br/>새로운 사람,<br/>이어지는 취향.</p></aside><main>{children}</main></div><footer>FashionMap · 브랜드와 사람의 이야기를 함께 나눕니다. <Link href="/community/about">서비스·제휴 안내</Link></footer></div>}
+export default function CommunityLayout({children}:{children:React.ReactNode}){
+ return <div className="fm-app platform" lang="ko">
+ <header><Link className="fm-logo" href="/community">FashionMap<sup>●</sup></Link><Navigation/><Link className="about-link" href="/community/about">패션맵 소개 ↗</Link></header>
+ <main>{children}</main>
+ <footer>FashionMap · 상품 주문과 결제, 배송, 반품은 외부 판매처에서 진행됩니다. 일부 링크를 통해 구매하면 제휴 수수료를 받을 수 있습니다. <Link href="/community/about">자세히 보기</Link></footer>
+ </div>
+}
