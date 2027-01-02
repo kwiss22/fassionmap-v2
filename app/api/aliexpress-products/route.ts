@@ -32,9 +32,7 @@ export async function GET(request: Request) {
       maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : undefined,
     });
     return Response.json(page);
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to fetch AliExpress products";
-    return Response.json({ error: message }, { status: 500 });
+  } catch {
+    return Response.json({ error: "AliExpress search unavailable" }, { status: 503 });
   }
 }

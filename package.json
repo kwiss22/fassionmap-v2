@@ -19,7 +19,8 @@
     "test:catalog": "node --conditions=react-server --import tsx scripts/test-catalog-agent.ts",
     "check:catalog-agent": "node --conditions=react-server --import tsx scripts/check-catalog-agent.ts",
     "test:catalog-http": "node --conditions=react-server --import tsx scripts/test-catalog-http.ts",
-    "test:production": "node scripts/test-community-production.mjs"
+    "test:production": "node scripts/test-community-production.mjs",
+    "test:alternatives": "node --conditions=react-server --import tsx scripts/test-alternatives.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

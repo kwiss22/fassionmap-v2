@@ -13,6 +13,7 @@ type AliexpressSearchOptions = {
   pageNo?: number;
   pageSize?: number;
   sort?: SortKey;
+  koreanAlternatives?: boolean;
   minPrice?: number;
   maxPrice?: number;
 };
@@ -32,6 +33,7 @@ type AliRawProduct = {
   product_main_image_url?: string;
   promotion_link?: string;
   product_detail_url?: string;
+  target_sale_price_currency?: string;
   target_sale_price?: string;
   sale_price?: string;
   shop_name?: string;
@@ -137,16 +139,17 @@ export async function fetchAliexpressProductsPage(
     Math.max(1, options.pageSize ?? 40)
   );
 
+  const korean = options.koreanAlternatives;
   const business: Record<string, string> = {
     keywords,
     page_no: String(pageNo),
     page_size: String(pageSize),
     sort: mapAliSort(options.sort ?? "sim"),
-    target_currency: APP_MARKET.aliexpress.targetCurrency,
-    target_language: APP_MARKET.aliexpress.targetLanguage,
-    ship_to_country: APP_MARKET.aliexpress.shipToCountry,
+    target_currency: korean ? "KRW" : APP_MARKET.aliexpress.targetCurrency,
+    target_language: korean ? "KO" : APP_MARKET.aliexpress.targetLanguage,
+    ship_to_country: korean ? "KR" : APP_MARKET.aliexpress.shipToCountry,
     fields:
-      "product_id,product_title,product_main_image_url,promotion_link,product_detail_url,target_sale_price,sale_price,shop_name,first_level_category_name",
+      "product_id,product_title,product_main_image_url,promotion_link,product_detail_url,target_sale_price,target_sale_price_currency,sale_price,shop_name,first_level_category_name",
   };
 
   if (trackingId) {
@@ -178,6 +181,8 @@ export async function fetchAliexpressProductsPage(
     headers: {
       "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
     },
+    signal: AbortSignal.timeout(8000),
+    redirect: "error",
     body: body.toString(),
     cache: "no-store",
   });
@@ -219,6 +224,7 @@ export async function fetchAliexpressProductsPage(
     | Record<string, unknown>
     | undefined;
   if (!result) {
+    if (korean) throw Error("Invalid product response");
     return {
       items: [],
       total: 0,
@@ -231,6 +237,11 @@ export async function fetchAliexpressProductsPage(
 
   const rawProducts = normalizeProductList(result.products);
   const items = rawProducts
+    .filter(raw => !korean || (
+      raw?.target_sale_price_currency === "KRW" &&
+      Number.isSafeInteger(Number(raw.target_sale_price)) &&
+      Number(raw.target_sale_price) > 0 && !!raw.promotion_link?.trim()
+    ))
     .map((raw, index) => mapAliProduct(raw, index))
     .filter((p): p is Product => p !== null);
 
